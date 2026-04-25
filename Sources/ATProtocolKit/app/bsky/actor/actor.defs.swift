@@ -8,7 +8,7 @@
 import Foundation
 
 public extension app.bsky.actor.defs {
-    struct ProfileViewBasic: Codable {
+    struct ProfileViewBasic: Codable, Sendable {
         /// format: did
         public let did: String
 
@@ -25,7 +25,7 @@ public extension app.bsky.actor.defs {
         public let labels: [com.atproto.label.defs.Label]?
     }
 
-    struct ProfileView: Codable {
+    struct ProfileView: Codable, Sendable {
         /// format: did
         public let did: String
 
@@ -48,7 +48,7 @@ public extension app.bsky.actor.defs {
         public let labels: [com.atproto.label.defs.Label]?
     }
 
-    struct ProfileViewDetailed: Codable {
+    struct ProfileViewDetailed: Codable, Sendable {
         /// format: did
         public let did: String
 
@@ -79,7 +79,7 @@ public extension app.bsky.actor.defs {
         public let labels: [com.atproto.label.defs.Label]?
     }
 
-    struct ViewerState: Codable {
+    struct ViewerState: Codable, Sendable {
         public let muted: Bool
 
         public let blockedBy: Bool

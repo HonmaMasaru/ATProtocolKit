@@ -9,7 +9,7 @@ import Foundation
 
 public extension app.bsky.feed {
     /// getFeed
-    struct getFeed: ATProtocolAPI {
+    struct getFeed: ATProtocolAPI, Sendable {
         /// Request
         public typealias APIRequest = Request
         /// Response

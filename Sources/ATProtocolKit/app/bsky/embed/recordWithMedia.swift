@@ -9,11 +9,11 @@ import Foundation
 
 public extension app.bsky.embed {
     /// A representation of a record embedded in another form of content, alongside other compatible embeds
-    struct RecordWithMedia: Codable {
+    struct RecordWithMedia: Codable, Sendable {
         public let record: app.bsky.embed.Record
         public let media: Media
 
-        public struct View: Codable {
+        public struct View: Codable, Sendable {
             public let record: app.bsky.embed.Record.View
             public let media: ViewMedia
         }
@@ -22,11 +22,11 @@ public extension app.bsky.embed {
 
 // MARK: -
 
-public enum Media: Codable {
+public enum Media: Codable, Sendable {
     case images(app.bsky.embed.Images)
     case external(app.bsky.embed.External)
 
-    public enum `Type`: String, Codable {
+    public enum `Type`: String, Codable, Sendable {
         case image = "app.bsky.embed.images"
         case external = "app.bsky.embed.external"
     }
@@ -63,11 +63,11 @@ public enum Media: Codable {
 
 // MARK: -
 
-public enum ViewMedia: Codable {
+public enum ViewMedia: Codable, Sendable {
     case images(app.bsky.embed.Images.View)
     case external(app.bsky.embed.External.View)
 
-    public enum `Type`: String, Codable {
+    public enum `Type`: String, Codable, Sendable {
         case image = "app.bsky.embed.images#view"
         case external = "app.bsky.embed.external#view"
     }

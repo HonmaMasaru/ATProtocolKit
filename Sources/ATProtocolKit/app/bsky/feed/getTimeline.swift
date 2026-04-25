@@ -9,7 +9,7 @@ import Foundation
 
 public extension app.bsky.feed {
     /// getTimeline
-    struct getTimeline: ATProtocolAPI {
+    struct getTimeline: ATProtocolAPI, Sendable {
         /// Request
         public typealias APIRequest = Request
         /// Response

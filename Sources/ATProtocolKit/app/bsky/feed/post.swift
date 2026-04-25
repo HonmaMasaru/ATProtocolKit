@@ -8,7 +8,7 @@
 import Foundation
 
 public extension app.bsky.feed {
-    struct Post: Codable {
+    struct Post: Codable, Sendable {
         /// maxLength: 3000, maxGraphemes: 300
         public let text: String
 
@@ -21,7 +21,7 @@ public extension app.bsky.feed {
         /// format: datetime
         public let createdAt: String
 
-        public struct ReplyRef: Codable {
+        public struct ReplyRef: Codable, Sendable {
             public let root: com.atproto.repo.StrongRef
             public let parent: com.atproto.repo.StrongRef
         }

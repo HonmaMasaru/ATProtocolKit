@@ -9,7 +9,7 @@ import Foundation
 
 public extension com.atproto.repo {
 
-    struct uploadBlob: ATProtocolAPI {
+    struct uploadBlob: ATProtocolAPI, Sendable {
         /// Request
         public typealias APIRequest = Request
         /// Response
@@ -39,7 +39,7 @@ public extension com.atproto.repo {
         }
     }
 
-    struct Blob: Codable {
+    struct Blob: Codable, Sendable {
         public let mimetype: String
         public let size: Int
         public let type: String
@@ -51,7 +51,7 @@ public extension com.atproto.repo {
         }
     }
 
-    struct Ref: Codable {
+    struct Ref: Codable, Sendable {
         public let link: String
 
         private enum CodingKeys: String, CodingKey {

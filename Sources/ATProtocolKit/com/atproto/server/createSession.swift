@@ -9,7 +9,7 @@ import Foundation
 
 public extension com.atproto.server {
 
-    struct createSession: ATProtocolAPI {
+    struct createSession: ATProtocolAPI, Sendable {
         /// Request
         public typealias APIRequest = Request
         /// Response

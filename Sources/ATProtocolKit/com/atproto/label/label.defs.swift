@@ -9,7 +9,7 @@ import Foundation
 
 public extension com.atproto.label.defs {
     /// Metadata tag on an atproto resource (eg, repo or record)
-    struct Label: Codable {
+    struct Label: Codable, Sendable {
         /// DID of the actor who created this label
         /// format: did
         public let src: String

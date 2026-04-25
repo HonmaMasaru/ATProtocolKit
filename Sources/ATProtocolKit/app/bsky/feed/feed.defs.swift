@@ -8,7 +8,7 @@
 import Foundation
 
 public extension app.bsky.feed.defs {
-    struct PostView: Codable {
+    struct PostView: Codable, Sendable {
         /// format: at-uri
         public let uri: String
 
@@ -36,7 +36,7 @@ public extension app.bsky.feed.defs {
         public let labels: [com.atproto.label.defs.Label]?
     }
 
-    struct ViewerState: Codable {
+    struct ViewerState: Codable, Sendable {
         /// format: at-uri
         public let repost: String?
 
@@ -44,31 +44,31 @@ public extension app.bsky.feed.defs {
         public let like: String?
     }
 
-    struct FeedViewPost: Codable {
+    struct FeedViewPost: Codable, Sendable {
         public let post: PostView
         public let reply: ReplyRef?
         public let reason: ReasonRepost?
     }
 
-    struct ReplyRef: Codable {
+    struct ReplyRef: Codable, Sendable {
         public let root: PostView
         public let parent: PostView
     }
 
-    struct ReasonRepost: Codable {
+    struct ReasonRepost: Codable, Sendable {
         public let by: app.bsky.actor.defs.ProfileViewBasic
 
         /// format: datetime
         public let indexedAt: String
     }
 
-    struct ThreadViewPost: Codable {
+    struct ThreadViewPost: Codable, Sendable {
         public let post: PostView
         public let parent: [PostType]?
         public let replies: [PostType]
     }
 
-    struct NotFoundPost: Codable {
+    struct NotFoundPost: Codable, Sendable {
         /// format: at-uri
         public let uri: String
 
@@ -76,7 +76,7 @@ public extension app.bsky.feed.defs {
         public let notFound: Bool
     }
 
-    struct BlockedPost: Codable {
+    struct BlockedPost: Codable, Sendable {
         /// format: at-uri
         public let uri: String
 
@@ -87,7 +87,7 @@ public extension app.bsky.feed.defs {
 
 // MARK: -
 
-public enum PostType: Codable {
+public enum PostType: Codable, Sendable {
     case threadViewPost(app.bsky.feed.defs.ThreadViewPost)
     case notFoundPost(app.bsky.feed.defs.NotFoundPost)
     case blockedPost(app.bsky.feed.defs.BlockedPost)

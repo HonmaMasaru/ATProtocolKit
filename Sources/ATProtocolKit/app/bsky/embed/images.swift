@@ -9,11 +9,11 @@ import Foundation
 
 public extension app.bsky.embed {
     /// A set of images embedded in some other form of content,
-    struct Images: Codable {
+    struct Images: Codable, Sendable {
         /// maxLength: 4
         public let images: [Image]
 
-        public struct Image: Codable {
+        public struct Image: Codable, Sendable {
             public let type: String?
             public let ref: ImageRef?
             public let mimeType: String?
@@ -21,7 +21,7 @@ public extension app.bsky.embed {
             public let alt: String?
         }
 
-        public struct ImageRef: Codable {
+        public struct ImageRef: Codable, Sendable {
             public let link: String
 
             private enum CodingKeys: String, CodingKey {
@@ -29,12 +29,12 @@ public extension app.bsky.embed {
             }
         }
 
-        public struct View: Codable {
+        public struct View: Codable, Sendable {
             /// maxLength: 4
             public let images: [ViewImage]
         }
 
-        public struct ViewImage: Codable {
+        public struct ViewImage: Codable, Sendable {
             public let thumb: String?
             public let fullsize: String?
             public let alt: String?

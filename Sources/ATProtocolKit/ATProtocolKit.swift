@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum StructureType: String, Codable {
+public enum StructureType: String, Codable, Sendable {
     /// An XRPC "read" method (aka GET).
     case query
     /// An XRPC "modify" method (aka POST).
@@ -18,7 +18,7 @@ public enum StructureType: String, Codable {
     case token
 }
 
-public protocol ATProtocolAPI {
+public protocol ATProtocolAPI: Sendable {
     /// Request
     associatedtype APIRequest: ATProtocolRequest
     /// Response
@@ -70,7 +70,7 @@ public extension ATProtocolAPI {
     }
 }
 
-public protocol ATProtocolRequest: Encodable {
+public protocol ATProtocolRequest: Encodable, Sendable {
 }
 
 public extension ATProtocolRequest {
@@ -83,7 +83,7 @@ public extension ATProtocolRequest {
     }
 }
 
-public protocol ATProtocolResponse: Decodable, CustomDebugStringConvertible {
+public protocol ATProtocolResponse: Decodable, Sendable, CustomDebugStringConvertible {
     var debugDescription: String { get }
 }
 

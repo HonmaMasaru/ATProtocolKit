@@ -11,18 +11,18 @@ import Foundation
 
 public extension app.bsky.richtext {
     /// Annotation of a sub-string within rich text.
-    struct Facet: Codable {
+    struct Facet: Codable, Sendable {
         public let features: [Feature]
         public let index: ByteSlice
     }
 
-    enum Feature: Codable {
+    enum Feature: Codable, Sendable {
         case mention(Mention)
         case link(Link)
         case tag(Tag)
         case byteSlice(ByteSlice)
 
-        public enum `Type`: String, Codable {
+        public enum `Type`: String, Codable, Sendable {
             case mention = "app.bsky.richtext.facet#mention"
             case link = "app.bsky.richtext.facet#link"
             case tag = "app.bsky.richtext.facet#tag"
@@ -66,25 +66,25 @@ public extension app.bsky.richtext {
     }
 
     /// Facet feature for mention of another account. The text is usually a handle, including a '@' prefix, but the facet reference is a DID.
-    struct Mention: Codable {
+    struct Mention: Codable, Sendable {
         /// format: did
         public let did: String
     }
 
     /// Facet feature for a URL. The text URL may have been simplified or truncated, but the facet reference should be a complete URL.
-    struct Link: Codable {
+    struct Link: Codable, Sendable {
         /// format: uri
         public let uri: String
     }
     
     /// Facet feature for a hashtag. The text usually includes a '#' prefix, but the facet reference should not (except in the case of 'double hash tags').
-    struct Tag: Codable {
+    struct Tag: Codable, Sendable {
         /// maxLength: 640, maxGraphemes: 64
         public let tag: String
     }
     
     /// Specifies the sub-string range a facet feature applies to. Start index is inclusive, end index is exclusive. Indices are zero-indexed, counting bytes of the UTF-8 encoded text. NOTE: some languages, like Javascript, use UTF-16 or Unicode codepoints for string slice indexing; in these languages, convert to byte arrays before working with facets.
-    struct ByteSlice: Codable {
+    struct ByteSlice: Codable, Sendable {
         /// minimum: 0
         public let byteStart: Int
         /// minimum: 0

@@ -7,23 +7,23 @@
 
 import Foundation
 
-public struct app {
-    public struct bsky {
-        public struct `actor` {
-            public struct defs {}
+public struct app: Sendable {
+    public struct bsky: Sendable {
+        public struct `actor`: Sendable {
+            public struct defs: Sendable {}
         }
-        public struct embed {}
-        public struct feed {
-            public struct defs {}
+        public struct embed: Sendable {}
+        public struct feed: Sendable {
+            public struct defs: Sendable {}
         }
-        public struct richtext {}
+        public struct richtext: Sendable {}
     }
 }
 
 // MARK: -
 
 public extension app.bsky.embed {
-    enum Embed: Codable {
+    enum Embed: Codable, Sendable {
         case images(app.bsky.embed.Images)
         case external(app.bsky.embed.External)
         case record(app.bsky.embed.Record)
@@ -34,7 +34,7 @@ public extension app.bsky.embed {
         case viewRecord(app.bsky.embed.Record.View)
         case viewRecordWithMedia(app.bsky.embed.RecordWithMedia.View)
 
-        public enum `Type`: String, Codable {
+        public enum `Type`: String, Codable, Sendable {
             case images = "app.bsky.embed.images"
             case external = "app.bsky.embed.external"
             case record = "app.bsky.embed.record"

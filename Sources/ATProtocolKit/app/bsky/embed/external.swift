@@ -9,10 +9,10 @@ import Foundation
 
 public extension app.bsky.embed {
     /// A representation of some externally linked content, embedded in another form of content
-    struct External: Codable {
+    struct External: Codable, Sendable {
         public let external: External
 
-        public struct External: Codable {
+        public struct External: Codable, Sendable {
             /// format: uri
             public let uri: String
             public let title: String
@@ -21,11 +21,11 @@ public extension app.bsky.embed {
             public let thumb: Thumb?
         }
 
-        public struct View: Codable {
+        public struct View: Codable, Sendable {
             public let external: ViewExternal
         }
 
-        public struct ViewExternal: Codable {
+        public struct ViewExternal: Codable, Sendable {
             /// format: uri
             public let uri: String
             public let title: String
@@ -33,7 +33,7 @@ public extension app.bsky.embed {
             public let thumb: String?
         }
 
-        public struct Thumb: Codable {
+        public struct Thumb: Codable, Sendable {
             public let type: String
             public let ref: ThumbRef
             public let mimeType: String
@@ -45,7 +45,7 @@ public extension app.bsky.embed {
             }
         }
 
-        public struct ThumbRef: Codable {
+        public struct ThumbRef: Codable, Sendable {
             public let link: String
 
             private enum CodingKeys: String, CodingKey {

@@ -9,7 +9,7 @@ import Foundation
 
 public extension com.atproto.repo {
 
-    struct createRecord: ATProtocolAPI {
+    struct createRecord: ATProtocolAPI, Sendable {
         /// Request
         public typealias APIRequest = Request
         /// Response
@@ -99,7 +99,7 @@ public extension com.atproto.repo {
 
     // MARK: -
 
-    struct Record: Codable {
+    struct Record: Codable, Sendable {
         public let type: String = "app.bsky.feed.post"
         public let text: String
         public let createdAt: String
@@ -117,7 +117,7 @@ public extension com.atproto.repo {
         }
     }
 
-    struct Embed: Codable {
+    struct Embed: Codable, Sendable {
         public let type: String = "app.bsky.embed.images"
         public let external: External?
         public let images: [com.atproto.repo.Image]?
@@ -133,14 +133,14 @@ public extension com.atproto.repo {
         }
     }
 
-    struct External: Codable {
+    struct External: Codable, Sendable {
         public let uri: String
         public let title: String
         public let description: String
 //        public let thumb: Data // "maxWidth": 1000, "maxHeight": 1000, "maxSize": 300000
     }
 
-    struct Image: Codable {
+    struct Image: Codable, Sendable {
         public let cid: String // "maxWidth": 1000, "maxHeight": 1000, "maxSize": 300000
         public let mimeType: String
     }

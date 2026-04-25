@@ -9,7 +9,7 @@ import Foundation
 
 public extension com.atproto.repo {
     /// A URI with a content-hash fingerprint.
-    struct StrongRef: Codable {
+    struct StrongRef: Codable, Sendable {
         /// format: at-uri
         public let uri: String
 

@@ -7,14 +7,14 @@
 
 import Foundation
 
-public struct com {
-    public struct atproto {
-        public struct label {
-            public struct defs {}
+public struct com: Sendable {
+    public struct atproto: Sendable {
+        public struct label: Sendable {
+            public struct defs: Sendable {}
         }
-        public struct repo {
+        public struct repo: Sendable {
         }
-        public struct server {
+        public struct server: Sendable {
         }
     }
 }

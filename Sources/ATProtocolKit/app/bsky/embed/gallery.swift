@@ -15,8 +15,8 @@ public extension app.bsky.embed {
 
         /// ギャラリーの項目 (`#image` のユニオン)
         public enum Item: Codable, Sendable {
-            /// 未対応の項目 ($type を保持する)
-            case unsupported(String)
+            /// 未対応の項目 (JSON 全体を保持する)
+            case unsupported(UnknownEmbed)
             case image(Image)
 
             public enum `Type`: String, Codable, Sendable {
@@ -34,19 +34,15 @@ public extension app.bsky.embed {
                 case .image:
                     self = .image(try Image(from: decoder))
                 case .none:
-                    self = .unsupported(rawType)
+                    self = .unsupported(try UnknownEmbed(from: decoder))
                 }
             }
 
             public func encode(to encoder: Encoder) throws {
                 var container = encoder.container(keyedBy: CodingKeys.self)
                 switch self {
-                case .unsupported(let type):
-                    let context = EncodingError.Context(
-                        codingPath: encoder.codingPath,
-                        debugDescription: "Cannot encode unsupported gallery item: \(type)"
-                    )
-                    throw EncodingError.invalidValue(self, context)
+                case .unsupported(let value):
+                    try value.encode(to: encoder)
                 case .image(let data):
                     try container.encode(`Type`.image, forKey: .type)
                     try data.encode(to: encoder)
@@ -68,8 +64,8 @@ public extension app.bsky.embed {
 
         /// ギャラリーの表示用項目 (`#viewImage` のユニオン)
         public enum ViewItem: Codable, Sendable {
-            /// 未対応の項目 ($type を保持する)
-            case unsupported(String)
+            /// 未対応の項目 (JSON 全体を保持する)
+            case unsupported(UnknownEmbed)
             case image(ViewImage)
 
             public enum `Type`: String, Codable, Sendable {
@@ -87,19 +83,15 @@ public extension app.bsky.embed {
                 case .image:
                     self = .image(try ViewImage(from: decoder))
                 case .none:
-                    self = .unsupported(rawType)
+                    self = .unsupported(try UnknownEmbed(from: decoder))
                 }
             }
 
             public func encode(to encoder: Encoder) throws {
                 var container = encoder.container(keyedBy: CodingKeys.self)
                 switch self {
-                case .unsupported(let type):
-                    let context = EncodingError.Context(
-                        codingPath: encoder.codingPath,
-                        debugDescription: "Cannot encode unsupported gallery item: \(type)"
-                    )
-                    throw EncodingError.invalidValue(self, context)
+                case .unsupported(let value):
+                    try value.encode(to: encoder)
                 case .image(let data):
                     try container.encode(`Type`.image, forKey: .type)
                     try data.encode(to: encoder)

@@ -18,7 +18,7 @@ public enum StructureType: String, Codable, Sendable {
     case token
 }
 
-public protocol ATProtocolAPI: Sendable {
+public protocol ATProtocolAPI {
     /// Request
     associatedtype APIRequest: ATProtocolRequest
     /// Response
@@ -37,6 +37,15 @@ public protocol ATProtocolAPI: Sendable {
 public extension ATProtocolAPI {
     /// リクエスト
     func request(host: String = "bsky.social", accessJwt: String? = nil, header: [String: String] = [:]) async throws -> APIResponse {
+        let urlRequest = try makeURLRequest(host: host, accessJwt: accessJwt, header: header)
+        let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode(APIResponse.self, from: data)
+    }
+
+    internal func makeURLRequest(host: String, accessJwt: String? = nil, header: [String: String] = [:]) throws -> URLRequest {
         let url = URL(string: "https://\(host)/xrpc/\(id)")!
         var urlRequest: URLRequest
         switch type {
@@ -67,15 +76,11 @@ public extension ATProtocolAPI {
         header.forEach { key, value in
             urlRequest.addValue(value, forHTTPHeaderField: key)
         }
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
-            throw URLError(.badServerResponse)
-        }
-        return try JSONDecoder().decode(APIResponse.self, from: data)
+        return urlRequest
     }
 }
 
-public protocol ATProtocolRequest: Encodable, Sendable {
+public protocol ATProtocolRequest: Encodable {
 }
 
 /// リクエストボディとして生のバイナリを送信するリクエスト
@@ -93,7 +98,7 @@ public extension ATProtocolRequest {
     }
 }
 
-public protocol ATProtocolResponse: Decodable, Sendable, CustomDebugStringConvertible {
+public protocol ATProtocolResponse: Decodable, CustomDebugStringConvertible {
     var debugDescription: String { get }
 }
 

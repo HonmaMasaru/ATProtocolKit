@@ -9,8 +9,10 @@ struct EmbedUnionTests {
       "viewer": { "muted": false, "blockedBy": false } }
     """
 
-    private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
-        try JSONDecoder().decode(T.self, from: Data(json.utf8))
+    private func decode<T: Codable>(_ type: T.Type, _ json: String) throws -> T {
+        let original = try JSONDecoder().decode(T.self, from: Data(json.utf8))
+        let data = try JSONEncoder().encode(original)
+        return try JSONDecoder().decode(T.self, from: data)
     }
 
     @Test func decodeGalleryView() throws {
@@ -33,11 +35,11 @@ struct EmbedUnionTests {
             return
         }
         #expect(image.fullsize.hasSuffix("full.jpg"))
-        guard case .unsupported(let type) = view.items[1] else {
+        guard case .unsupported(let item) = view.items[1] else {
             Issue.record("未知の項目が unsupported になっていない")
             return
         }
-        #expect(type == "app.bsky.embed.gallery#viewFuture")
+        #expect(item.type == "app.bsky.embed.gallery#viewFuture")
     }
 
     @Test func decodeGalleryRecord() throws {
@@ -65,7 +67,7 @@ struct EmbedUnionTests {
             return
         }
         let unknown = try decode(ViewMedia.self, #"{ "$type": "app.bsky.embed.future#view" }"#)
-        guard case .unsupported("app.bsky.embed.future#view") = unknown else {
+        guard case .unsupported(let value) = unknown, value.type == "app.bsky.embed.future#view" else {
             Issue.record("未知のメディアが unsupported になっていない: \(unknown)")
             return
         }
@@ -84,13 +86,15 @@ struct EmbedUnionTests {
             return
         }
         #expect(feed.creator.description == "自己紹介")
-        #expect(feed.creator.viewer == nil)
+        #expect(feed.creator.viewerIfPresent == nil)
+        #expect(!feed.creator.viewer.muted)
+        #expect(!feed.creator.viewer.blockedBy)
 
         let blocked = try decode(app.bsky.feed.defs.BlockedAuthor.self, """
         { "did": "did:plc:x", "viewer": { "blockedBy": true, "blocking": "at://did:plc:me/app.bsky.graph.block/1" } }
         """)
         #expect(blocked.viewer?.blockedBy == true)
-        #expect(blocked.viewer?.muted == nil)
+        #expect(blocked.viewer?.mutedIfPresent == nil)
     }
 
     @Test(arguments: [

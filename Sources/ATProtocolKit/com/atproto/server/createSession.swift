@@ -29,7 +29,7 @@ public extension com.atproto.server {
         }
 
         /// Create an authentication session.
-        public struct Request: ATProtocolRequest {
+        public struct Request: ATProtocolRequest, Sendable {
             /// Handle or other identifier supported by the server for the authenticating user.
             public let identifier: String
 
@@ -43,7 +43,7 @@ public extension com.atproto.server {
         }
 
         /// Create an authentication session.
-        public struct Response: ATProtocolResponse {
+        public struct Response: ATProtocolResponse, Sendable {
             /// accessJwt
             public let accessJwt: String
 

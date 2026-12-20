@@ -30,7 +30,7 @@ public struct app: Sendable {
 
 public extension app.bsky.embed {
     enum Embed: Codable, Sendable {
-        case unsupported(String)
+        case unsupported(UnknownEmbed)
         case images(app.bsky.embed.Images)
         case external(app.bsky.embed.External)
         case record(app.bsky.embed.Record)
@@ -108,41 +108,50 @@ public extension app.bsky.embed {
                 let data = try app.bsky.embed.Gallery.View(from: decoder)
                 self = .viewGallery(data)
             case .none:
-                self = .unsupported(rawType)
+                self = .unsupported(try UnknownEmbed(from: decoder))
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
             switch self {
-            case .unsupported(let type):
-                let context = EncodingError.Context(
-                    codingPath: encoder.codingPath,
-                    debugDescription: "Cannot encode unsupported embed: \(type)"
-                )
-                throw EncodingError.invalidValue(self, context)
+            case .unsupported(let value):
+                try value.encode(to: encoder)
             case .images(let data):
+                try container.encode(`Type`.images, forKey: .type)
                 try data.encode(to: encoder)
             case .external(let data):
+                try container.encode(`Type`.external, forKey: .type)
                 try data.encode(to: encoder)
             case .record(let data):
+                try container.encode(`Type`.record, forKey: .type)
                 try data.encode(to: encoder)
             case .recordWithMedia(let data):
+                try container.encode(`Type`.recordWithMedia, forKey: .type)
                 try data.encode(to: encoder)
             case .video(let data):
+                try container.encode(`Type`.video, forKey: .type)
                 try data.encode(to: encoder)
             case .gallery(let data):
+                try container.encode(`Type`.gallery, forKey: .type)
                 try data.encode(to: encoder)
             case .viewImages(let data):
+                try container.encode(`Type`.viewImages, forKey: .type)
                 try data.encode(to: encoder)
             case .viewExternal(let data):
+                try container.encode(`Type`.viewExternal, forKey: .type)
                 try data.encode(to: encoder)
             case .viewRecord(let data):
+                try container.encode(`Type`.viewRecord, forKey: .type)
                 try data.encode(to: encoder)
             case .viewRecordWithMedia(let data):
+                try container.encode(`Type`.viewRecordWithMedia, forKey: .type)
                 try data.encode(to: encoder)
             case .viewVideo(let data):
+                try container.encode(`Type`.viewVideo, forKey: .type)
                 try data.encode(to: encoder)
             case .viewGallery(let data):
+                try container.encode(`Type`.viewGallery, forKey: .type)
                 try data.encode(to: encoder)
             }
         }

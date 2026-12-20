@@ -34,7 +34,7 @@ public extension app.bsky.feed {
         }
 
         /// A view of the user's home timeline.
-        public struct Request: ATProtocolRequest {
+        public struct Request: ATProtocolRequest, Sendable {
             /// feed
             public let feed: String
             /// limit
@@ -60,7 +60,7 @@ public extension app.bsky.feed {
         }
 
         /// Create a new record.
-        public struct Response: ATProtocolResponse {
+        public struct Response: ATProtocolResponse, Sendable {
             /// feed
             public let feed: [app.bsky.feed.defs.FeedViewPost]
 

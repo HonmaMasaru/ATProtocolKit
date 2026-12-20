@@ -47,7 +47,7 @@ public extension com.atproto.repo {
         }
 
         /// Create a new record.
-        public struct Request: ATProtocolRequest {
+        public struct Request: ATProtocolRequest, Sendable {
             /// The handle or DID of the repo.
             /// - Note: format = at-identifier
             public let repo: String
@@ -88,7 +88,7 @@ public extension com.atproto.repo {
         }
 
         /// Create a new record.
-        public struct Response: ATProtocolResponse {
+        public struct Response: ATProtocolResponse, Sendable {
             /// - Note: format = at-uri
             public let uri: String
 

@@ -43,7 +43,14 @@ public extension app.bsky.actor.defs {
         /// format: datetime
         public let indexedAt: String?
 
-        public let viewer: ViewerState?
+        public let viewerIfPresent: ViewerState?
+
+        public var viewer: ViewerState { viewerIfPresent ?? ViewerState() }
+
+        private enum CodingKeys: String, CodingKey {
+            case did, handle, displayName, description, avatar, indexedAt, labels
+            case viewerIfPresent = "viewer"
+        }
 
         public let labels: [com.atproto.label.defs.Label]?
     }
@@ -80,9 +87,25 @@ public extension app.bsky.actor.defs {
     }
 
     struct ViewerState: Codable, Sendable {
-        public let muted: Bool?
+        public let mutedIfPresent: Bool?
+        public let blockedByIfPresent: Bool?
 
-        public let blockedBy: Bool?
+        public var muted: Bool { mutedIfPresent ?? false }
+        public var blockedBy: Bool { blockedByIfPresent ?? false }
+
+        private enum CodingKeys: String, CodingKey {
+            case mutedIfPresent = "muted"
+            case blockedByIfPresent = "blockedBy"
+            case blocking, following, followedBy
+        }
+
+        fileprivate init() {
+            mutedIfPresent = nil
+            blockedByIfPresent = nil
+            blocking = nil
+            following = nil
+            followedBy = nil
+        }
 
         /// format: at-uri
         public let blocking: String?

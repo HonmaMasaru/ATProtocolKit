@@ -34,12 +34,12 @@ public extension com.atproto.repo {
         }
 
         /// Upload a new blob to be added to repo in a later request.
-        public struct Request: ATProtocolRawDataRequest {
+        public struct Request: ATProtocolRawDataRequest, Sendable {
             /// Data
             public let data: Data
         }
 
-        public struct Response: ATProtocolResponse {
+        public struct Response: ATProtocolResponse, Sendable {
             public let blob: Blob
         }
     }

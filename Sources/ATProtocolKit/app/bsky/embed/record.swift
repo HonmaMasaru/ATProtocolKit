@@ -57,8 +57,17 @@ public extension app.bsky.embed {
             public let detached: Bool?
         }
 
-        // TODO: 作業
+        /// 引用先のレコードは投稿以外の形式もあるため、内容をそのまま保持する。
         public struct Value: Codable, Sendable {
+            private let fields: [String: JSONValue]
+
+            public init(from decoder: Decoder) throws {
+                fields = try [String: JSONValue](from: decoder)
+            }
+
+            public func encode(to encoder: Encoder) throws {
+                try fields.encode(to: encoder)
+            }
         }
     }
 }
@@ -67,8 +76,8 @@ public extension app.bsky.embed {
 
 /// `app.bsky.embed.record#view` の `record` (ユニオン)
 public enum RecordViewEmbed: Codable, Sendable {
-    /// 未対応の引用先 ($type を保持する)
-    case unsupported(String)
+    /// 未対応の引用先 (JSON 全体を保持する)
+    case unsupported(UnknownEmbed)
     case viewRecord(app.bsky.embed.Record.ViewRecord)
     case viewNotFound(app.bsky.embed.Record.ViewNotFound)
     case viewBlocked(app.bsky.embed.Record.ViewBlocked)
@@ -115,33 +124,38 @@ public enum RecordViewEmbed: Codable, Sendable {
         case .starterPackViewBasic:
             self = .starterPackViewBasic(try app.bsky.graph.defs.StarterPackViewBasic(from: decoder))
         case .none:
-            self = .unsupported(rawType)
+            self = .unsupported(try UnknownEmbed(from: decoder))
         }
     }
 
     public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
-        case .unsupported(let type):
-            let context = EncodingError.Context(
-                codingPath: encoder.codingPath,
-                debugDescription: "Cannot encode unsupported record view: \(type)"
-            )
-            throw EncodingError.invalidValue(self, context)
+        case .unsupported(let value):
+            try value.encode(to: encoder)
         case .viewRecord(let data):
+            try container.encode(`Type`.viewRecord, forKey: .type)
             try data.encode(to: encoder)
         case .viewNotFound(let data):
+            try container.encode(`Type`.viewNotFound, forKey: .type)
             try data.encode(to: encoder)
         case .viewBlocked(let data):
+            try container.encode(`Type`.viewBlocked, forKey: .type)
             try data.encode(to: encoder)
         case .viewDetached(let data):
+            try container.encode(`Type`.viewDetached, forKey: .type)
             try data.encode(to: encoder)
         case .generatorView(let data):
+            try container.encode(`Type`.generatorView, forKey: .type)
             try data.encode(to: encoder)
         case .listView(let data):
+            try container.encode(`Type`.listView, forKey: .type)
             try data.encode(to: encoder)
         case .labelerView(let data):
+            try container.encode(`Type`.labelerView, forKey: .type)
             try data.encode(to: encoder)
         case .starterPackViewBasic(let data):
+            try container.encode(`Type`.starterPackViewBasic, forKey: .type)
             try data.encode(to: encoder)
         }
     }

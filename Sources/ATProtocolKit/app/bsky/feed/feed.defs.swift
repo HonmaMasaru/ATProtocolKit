@@ -20,6 +20,9 @@ public extension app.bsky.feed.defs {
         /// type: unknown
         public let record: app.bsky.feed.Post?
 
+        @available(*, deprecated, message: "Use record?.facets")
+        public var facets: [app.bsky.richtext.Facet]? { record?.facets }
+
         public let embed: app.bsky.embed.Embed?
 
         public let replyCount: Int?

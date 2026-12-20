@@ -23,11 +23,17 @@ public extension app.bsky.embed {
 // MARK: -
 
 public enum Media: Codable, Sendable {
+    /// 未対応のメディア ($type を保持する)
+    case unsupported(String)
     case images(app.bsky.embed.Images)
+    case video(app.bsky.embed.Video)
+    case gallery(app.bsky.embed.Gallery)
     case external(app.bsky.embed.External)
 
     public enum `Type`: String, Codable, Sendable {
         case image = "app.bsky.embed.images"
+        case video = "app.bsky.embed.video"
+        case gallery = "app.bsky.embed.gallery"
         case external = "app.bsky.embed.external"
     }
 
@@ -37,23 +43,39 @@ public enum Media: Codable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let type = try container.decodeIfPresent(`Type`.self, forKey: .type)
-        switch type {
+        let rawType = try container.decode(String.self, forKey: .type)
+        // 未対応のメディアがあってもフィードの残りを読み込む。
+        switch `Type`(rawValue: rawType) {
         case .image:
             let data = try app.bsky.embed.Images(from: decoder)
             self = .images(data)
+        case .video:
+            let data = try app.bsky.embed.Video(from: decoder)
+            self = .video(data)
+        case .gallery:
+            let data = try app.bsky.embed.Gallery(from: decoder)
+            self = .gallery(data)
         case .external:
             let data = try app.bsky.embed.External(from: decoder)
             self = .external(data)
         case .none:
-            let error = DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected type encountered for Resource.")
-            throw DecodingError.typeMismatch(app.bsky.embed.Embed.self, error)
+            self = .unsupported(rawType)
         }
     }
 
     public func encode(to encoder: Encoder) throws {
         switch self {
+        case .unsupported(let type):
+            let context = EncodingError.Context(
+                codingPath: encoder.codingPath,
+                debugDescription: "Cannot encode unsupported media: \(type)"
+            )
+            throw EncodingError.invalidValue(self, context)
         case .images(let data):
+            try data.encode(to: encoder)
+        case .video(let data):
+            try data.encode(to: encoder)
+        case .gallery(let data):
             try data.encode(to: encoder)
         case .external(let data):
             try data.encode(to: encoder)
@@ -64,11 +86,17 @@ public enum Media: Codable, Sendable {
 // MARK: -
 
 public enum ViewMedia: Codable, Sendable {
+    /// 未対応のメディア ($type を保持する)
+    case unsupported(String)
     case images(app.bsky.embed.Images.View)
+    case video(app.bsky.embed.Video.View)
+    case gallery(app.bsky.embed.Gallery.View)
     case external(app.bsky.embed.External.View)
 
     public enum `Type`: String, Codable, Sendable {
         case image = "app.bsky.embed.images#view"
+        case video = "app.bsky.embed.video#view"
+        case gallery = "app.bsky.embed.gallery#view"
         case external = "app.bsky.embed.external#view"
     }
 
@@ -79,23 +107,39 @@ public enum ViewMedia: Codable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let type = try container.decodeIfPresent(`Type`.self, forKey: .type)
-        switch type {
+        let rawType = try container.decode(String.self, forKey: .type)
+        // 未対応のメディアがあってもフィードの残りを読み込む。
+        switch `Type`(rawValue: rawType) {
         case .image:
             let data = try app.bsky.embed.Images.View(from: decoder)
             self = .images(data)
+        case .video:
+            let data = try app.bsky.embed.Video.View(from: decoder)
+            self = .video(data)
+        case .gallery:
+            let data = try app.bsky.embed.Gallery.View(from: decoder)
+            self = .gallery(data)
         case .external:
             let data = try app.bsky.embed.External.View(from: decoder)
             self = .external(data)
         case .none:
-            let error = DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected type encountered for Resource.")
-            throw DecodingError.typeMismatch(app.bsky.embed.Embed.self, error)
+            self = .unsupported(rawType)
         }
     }
 
     public func encode(to encoder: Encoder) throws {
         switch self {
+        case .unsupported(let type):
+            let context = EncodingError.Context(
+                codingPath: encoder.codingPath,
+                debugDescription: "Cannot encode unsupported media: \(type)"
+            )
+            throw EncodingError.invalidValue(self, context)
         case .images(let data):
+            try data.encode(to: encoder)
+        case .video(let data):
+            try data.encode(to: encoder)
+        case .gallery(let data):
             try data.encode(to: encoder)
         case .external(let data):
             try data.encode(to: encoder)

@@ -118,17 +118,39 @@ public extension com.atproto.repo {
     }
 
     struct Embed: Codable, Sendable {
-        public let type: String = "app.bsky.embed.images"
+        public let type: String
         public let external: External?
         public let images: [com.atproto.repo.Image]?
+        /// 動画埋め込み (app.bsky.embed.video) の項目
+        public let video: app.bsky.embed.Video.Blob?
+        public let captions: [app.bsky.embed.Video.Caption]?
+        public let alt: String?
+        public let aspectRatio: app.bsky.embed.AspectRatio?
 
         init(external: External? = nil, images: [com.atproto.repo.Image]? = nil) {
+            self.type = "app.bsky.embed.images"
             self.external = external
             self.images = images
+            self.video = nil
+            self.captions = nil
+            self.alt = nil
+            self.aspectRatio = nil
+        }
+
+        /// 動画付き投稿の埋め込みを生成する
+        /// - Parameter video: `com.atproto.repo.uploadBlob` でアップロードした動画を含む埋め込み
+        public init(video: app.bsky.embed.Video) {
+            self.type = "app.bsky.embed.video"
+            self.external = nil
+            self.images = nil
+            self.video = video.video
+            self.captions = video.captions
+            self.alt = video.alt
+            self.aspectRatio = video.aspectRatio
         }
 
         private enum CodingKeys: String, CodingKey {
-            case external, images
+            case external, images, video, captions, alt, aspectRatio
             case type = "$type"
         }
     }

@@ -49,7 +49,12 @@ public extension ATProtocolAPI {
         case .procedure:
             urlRequest = .init(url: url)
             urlRequest.httpMethod = "POST"
-            urlRequest.httpBody = try JSONEncoder().encode(request)
+            if let rawRequest = request as? ATProtocolRawDataRequest {
+                // バイナリ (画像・動画など) はそのまま送信する
+                urlRequest.httpBody = rawRequest.data
+            } else {
+                urlRequest.httpBody = try JSONEncoder().encode(request)
+            }
         case .record, .token:
             throw URLError(.badURL)
         }
@@ -71,6 +76,11 @@ public extension ATProtocolAPI {
 }
 
 public protocol ATProtocolRequest: Encodable, Sendable {
+}
+
+/// リクエストボディとして生のバイナリを送信するリクエスト
+public protocol ATProtocolRawDataRequest: ATProtocolRequest {
+    var data: Data { get }
 }
 
 public extension ATProtocolRequest {

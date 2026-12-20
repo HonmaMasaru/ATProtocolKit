@@ -122,3 +122,55 @@ public enum PostType: Codable, Sendable {
         }
     }
 }
+
+// MARK: -
+
+public extension app.bsky.feed.defs {
+    /// ブロック関係にある投稿者
+    struct BlockedAuthor: Codable, Sendable {
+        /// format: did
+        public let did: String
+
+        public let viewer: app.bsky.actor.defs.ViewerState?
+    }
+
+    /// カスタムフィード
+    struct GeneratorView: Codable, Sendable {
+        /// format: at-uri
+        public let uri: String
+
+        /// format: cid
+        public let cid: String
+
+        /// format: did
+        public let did: String
+
+        public let creator: app.bsky.actor.defs.ProfileView
+
+        public let displayName: String
+
+        public let description: String?
+
+        /// format: uri
+        public let avatar: String?
+
+        public let likeCount: Int?
+
+        public let acceptsInteractions: Bool?
+
+        public let labels: [com.atproto.label.defs.Label]?
+
+        public let viewer: GeneratorViewerState?
+
+        /// knownValues: app.bsky.feed.defs#contentModeUnspecified, app.bsky.feed.defs#contentModeVideo
+        public let contentMode: String?
+
+        /// format: datetime
+        public let indexedAt: String
+    }
+
+    struct GeneratorViewerState: Codable, Sendable {
+        /// format: at-uri
+        public let like: String?
+    }
+}

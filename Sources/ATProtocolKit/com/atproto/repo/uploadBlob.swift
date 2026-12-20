@@ -20,16 +20,21 @@ public extension com.atproto.repo {
         /// Type
         public let type: StructureType = .procedure
         /// Encoding
-        public let encoding: String? = "*/*"
+        public let encoding: String?
         /// Request
         public var request: Request
 
-        public init(data: Data) {
+        /// Initialize
+        /// - Parameters:
+        ///   - data: Data
+        ///   - mimeType: MIME type of the data (eg, "image/jpeg", "video/mp4")
+        public init(data: Data, mimeType: String = "*/*") {
             request = .init(data: data)
+            encoding = mimeType
         }
 
         /// Upload a new blob to be added to repo in a later request.
-        public struct Request: ATProtocolRequest {
+        public struct Request: ATProtocolRawDataRequest {
             /// Data
             public let data: Data
         }
@@ -46,7 +51,8 @@ public extension com.atproto.repo {
         public let ref: Ref
 
         private enum CodingKeys: String, CodingKey {
-            case mimetype, size, ref
+            case size, ref
+            case mimetype = "mimeType"
             case type = "$type"
         }
     }

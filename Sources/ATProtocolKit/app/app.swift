@@ -13,6 +13,12 @@ public struct app: Sendable {
             public struct defs: Sendable {}
         }
         public struct embed: Sendable {}
+        public struct graph: Sendable {
+            public struct defs: Sendable {}
+        }
+        public struct labeler: Sendable {
+            public struct defs: Sendable {}
+        }
         public struct feed: Sendable {
             public struct defs: Sendable {}
         }
@@ -24,26 +30,35 @@ public struct app: Sendable {
 
 public extension app.bsky.embed {
     enum Embed: Codable, Sendable {
+        case unsupported(String)
         case images(app.bsky.embed.Images)
         case external(app.bsky.embed.External)
         case record(app.bsky.embed.Record)
         case recordWithMedia(app.bsky.embed.RecordWithMedia)
+        case video(app.bsky.embed.Video)
+        case gallery(app.bsky.embed.Gallery)
 
         case viewImages(app.bsky.embed.Images.View)
         case viewExternal(app.bsky.embed.External.View)
         case viewRecord(app.bsky.embed.Record.View)
         case viewRecordWithMedia(app.bsky.embed.RecordWithMedia.View)
+        case viewVideo(app.bsky.embed.Video.View)
+        case viewGallery(app.bsky.embed.Gallery.View)
 
         public enum `Type`: String, Codable, Sendable {
             case images = "app.bsky.embed.images"
             case external = "app.bsky.embed.external"
             case record = "app.bsky.embed.record"
             case recordWithMedia = "app.bsky.embed.recordWithMedia"
+            case video = "app.bsky.embed.video"
+            case gallery = "app.bsky.embed.gallery"
 
             case viewImages = "app.bsky.embed.images#view"
             case viewExternal = "app.bsky.embed.external#view"
             case viewRecord = "app.bsky.embed.record#view"
             case viewRecordWithMedia = "app.bsky.embed.recordWithMedia#view"
+            case viewVideo = "app.bsky.embed.video#view"
+            case viewGallery = "app.bsky.embed.gallery#view"
         }
 
         private enum CodingKeys: String, CodingKey {
@@ -52,7 +67,9 @@ public extension app.bsky.embed {
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            let type = try container.decodeIfPresent(`Type`.self, forKey: .type)
+            let rawType = try container.decode(String.self, forKey: .type)
+            // 未対応の埋め込みがあっても投稿本文とフィードの残りを読み込む。
+            let type = `Type`(rawValue: rawType)
             switch type {
             case .images:
                 let data = try app.bsky.embed.Images(from: decoder)
@@ -66,6 +83,12 @@ public extension app.bsky.embed {
             case .recordWithMedia:
                 let data = try app.bsky.embed.RecordWithMedia(from: decoder)
                 self = .recordWithMedia(data)
+            case .video:
+                let data = try app.bsky.embed.Video(from: decoder)
+                self = .video(data)
+            case .gallery:
+                let data = try app.bsky.embed.Gallery(from: decoder)
+                self = .gallery(data)
             case .viewImages:
                 let data = try app.bsky.embed.Images.View(from: decoder)
                 self = .viewImages(data)
@@ -78,14 +101,25 @@ public extension app.bsky.embed {
             case .viewRecordWithMedia:
                 let data = try app.bsky.embed.RecordWithMedia.View(from: decoder)
                 self = .viewRecordWithMedia(data)
+            case .viewVideo:
+                let data = try app.bsky.embed.Video.View(from: decoder)
+                self = .viewVideo(data)
+            case .viewGallery:
+                let data = try app.bsky.embed.Gallery.View(from: decoder)
+                self = .viewGallery(data)
             case .none:
-                let error = DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected type encountered for Resource.")
-                throw DecodingError.typeMismatch(Embed.self, error)
+                self = .unsupported(rawType)
             }
         }
 
         public func encode(to encoder: Encoder) throws {
             switch self {
+            case .unsupported(let type):
+                let context = EncodingError.Context(
+                    codingPath: encoder.codingPath,
+                    debugDescription: "Cannot encode unsupported embed: \(type)"
+                )
+                throw EncodingError.invalidValue(self, context)
             case .images(let data):
                 try data.encode(to: encoder)
             case .external(let data):
@@ -94,6 +128,10 @@ public extension app.bsky.embed {
                 try data.encode(to: encoder)
             case .recordWithMedia(let data):
                 try data.encode(to: encoder)
+            case .video(let data):
+                try data.encode(to: encoder)
+            case .gallery(let data):
+                try data.encode(to: encoder)
             case .viewImages(let data):
                 try data.encode(to: encoder)
             case .viewExternal(let data):
@@ -101,6 +139,10 @@ public extension app.bsky.embed {
             case .viewRecord(let data):
                 try data.encode(to: encoder)
             case .viewRecordWithMedia(let data):
+                try data.encode(to: encoder)
+            case .viewVideo(let data):
+                try data.encode(to: encoder)
+            case .viewGallery(let data):
                 try data.encode(to: encoder)
             }
         }

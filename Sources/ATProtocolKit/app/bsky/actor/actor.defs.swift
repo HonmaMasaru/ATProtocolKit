@@ -43,7 +43,7 @@ public extension app.bsky.actor.defs {
         /// format: datetime
         public let indexedAt: String?
 
-        public let viewer: ViewerState
+        public let viewer: ViewerState?
 
         public let labels: [com.atproto.label.defs.Label]?
     }
@@ -80,9 +80,9 @@ public extension app.bsky.actor.defs {
     }
 
     struct ViewerState: Codable, Sendable {
-        public let muted: Bool
+        public let muted: Bool?
 
-        public let blockedBy: Bool
+        public let blockedBy: Bool?
 
         /// format: at-uri
         public let blocking: String?

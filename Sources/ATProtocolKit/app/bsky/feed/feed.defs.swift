@@ -50,19 +50,148 @@ public extension app.bsky.feed.defs {
     struct FeedViewPost: Codable, Sendable {
         public let post: PostView
         public let reply: ReplyRef?
-        public let reason: ReasonRepost?
+        /// フィードに表示されている理由 (リポスト・固定など)
+        public let feedReason: Reason?
+
+        /// リポストによって表示されている場合はその情報。固定投稿など他の理由の場合は nil
+        public var reason: ReasonRepost? {
+            guard case .repost(let repost) = feedReason else { return nil }
+            return repost
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case post, reply
+            case feedReason = "reason"
+        }
     }
 
     struct ReplyRef: Codable, Sendable {
-        public let root: PostView
-        public let parent: PostView
+        /// スレッドの起点 (投稿・削除済み・ブロックのいずれか)
+        public let root: ReplyRefPost
+        /// 返信先 (投稿・削除済み・ブロックのいずれか)
+        public let parent: ReplyRefPost
+        /// 返信先の投稿者が返信していた相手
+        public let grandparentAuthor: app.bsky.actor.defs.ProfileViewBasic?
     }
 
     struct ReasonRepost: Codable, Sendable {
         public let by: app.bsky.actor.defs.ProfileViewBasic
 
+        /// format: at-uri
+        public let uri: String?
+
+        /// format: cid
+        public let cid: String?
+
         /// format: datetime
         public let indexedAt: String
+    }
+
+    /// 固定された投稿であることを示す
+    struct ReasonPin: Codable, Sendable {
+    }
+
+    /// `#feedViewPost` の `reason` (ユニオン)
+    enum Reason: Codable, Sendable {
+        /// 未対応の理由 (JSON 全体を保持する)
+        case unsupported(UnknownEmbed)
+        case repost(ReasonRepost)
+        case pin(ReasonPin)
+
+        public enum `Type`: String, Codable, Sendable {
+            case repost = "app.bsky.feed.defs#reasonRepost"
+            case pin = "app.bsky.feed.defs#reasonPin"
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case type = "$type"
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let rawType = try container.decode(String.self, forKey: .type)
+            // 未対応の理由があってもフィードの残りを読み込む。
+            switch `Type`(rawValue: rawType) {
+            case .repost:
+                self = .repost(try ReasonRepost(from: decoder))
+            case .pin:
+                self = .pin(try ReasonPin(from: decoder))
+            case .none:
+                self = .unsupported(try UnknownEmbed(from: decoder))
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            switch self {
+            case .unsupported(let value):
+                try value.encode(to: encoder)
+            case .repost(let data):
+                try container.encode(`Type`.repost, forKey: .type)
+                try data.encode(to: encoder)
+            case .pin(let data):
+                try container.encode(`Type`.pin, forKey: .type)
+                try data.encode(to: encoder)
+            }
+        }
+    }
+
+    /// `#replyRef` の `root` / `parent` (ユニオン)
+    enum ReplyRefPost: Codable, Sendable {
+        /// 未対応の要素 (JSON 全体を保持する)
+        case unsupported(UnknownEmbed)
+        case post(PostView)
+        case notFound(NotFoundPost)
+        case blocked(BlockedPost)
+
+        public enum `Type`: String, Codable, Sendable {
+            case post = "app.bsky.feed.defs#postView"
+            case notFound = "app.bsky.feed.defs#notFoundPost"
+            case blocked = "app.bsky.feed.defs#blockedPost"
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case type = "$type"
+        }
+
+        /// 投稿の場合はその内容。削除済み・ブロックなどの場合は nil
+        public var postView: PostView? {
+            guard case .post(let post) = self else { return nil }
+            return post
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let rawType = try container.decode(String.self, forKey: .type)
+            // 削除済み・ブロック・未対応の要素があってもフィードの残りを読み込む。
+            switch `Type`(rawValue: rawType) {
+            case .post:
+                self = .post(try PostView(from: decoder))
+            case .notFound:
+                self = .notFound(try NotFoundPost(from: decoder))
+            case .blocked:
+                self = .blocked(try BlockedPost(from: decoder))
+            case .none:
+                self = .unsupported(try UnknownEmbed(from: decoder))
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            switch self {
+            case .unsupported(let value):
+                try value.encode(to: encoder)
+            case .post(let data):
+                try container.encode(`Type`.post, forKey: .type)
+                try data.encode(to: encoder)
+            case .notFound(let data):
+                try container.encode(`Type`.notFound, forKey: .type)
+                try data.encode(to: encoder)
+            case .blocked(let data):
+                try container.encode(`Type`.blocked, forKey: .type)
+                try data.encode(to: encoder)
+            }
+        }
     }
 
     struct ThreadViewPost: Codable, Sendable {
@@ -85,6 +214,8 @@ public extension app.bsky.feed.defs {
 
         /// const: true
         public let blocked: Bool
+
+        public let author: BlockedAuthor?
     }
 }
 

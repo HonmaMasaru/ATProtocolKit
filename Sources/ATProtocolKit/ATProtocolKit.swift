@@ -39,6 +39,10 @@ public extension ATProtocolAPI {
     func request(host: String = "bsky.social", accessJwt: String? = nil, header: [String: String] = [:]) async throws -> APIResponse {
         let urlRequest = try makeURLRequest(host: host, accessJwt: accessJwt, header: header)
         let (data, response) = try await URLSession.shared.data(for: urlRequest)
+        return try decodeResponse(data: data, response: response)
+    }
+
+    internal func decodeResponse(data: Data, response: URLResponse) throws -> APIResponse {
         guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
             throw URLError(.badServerResponse)
         }
@@ -46,7 +50,10 @@ public extension ATProtocolAPI {
     }
 
     internal func makeURLRequest(host: String, accessJwt: String? = nil, header: [String: String] = [:]) throws -> URLRequest {
-        let url = URL(string: "https://\(host)/xrpc/\(id)")!
+        guard let url = URL(string: "https://\(host)/xrpc/\(id)"),
+              let hostname = url.host, !hostname.isEmpty else {
+            throw URLError(.badURL)
+        }
         var urlRequest: URLRequest
         switch type {
         case .query:

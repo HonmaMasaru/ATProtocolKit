@@ -55,7 +55,8 @@ public extension app.bsky.embed {
             public let image: Video.Blob
             /// Alt text description of the image, for accessibility.
             public let alt: String
-            public let aspectRatio: AspectRatio
+            /// 省略される場合がある (欠けていてもフィード全体の読み込みを止めない)
+            public let aspectRatio: AspectRatio?
         }
 
         public struct View: Codable, Sendable {
@@ -105,7 +106,8 @@ public extension app.bsky.embed {
             /// - Note: format = uri
             public let fullsize: String
             public let alt: String
-            public let aspectRatio: AspectRatio
+            /// 省略される場合がある (欠けていてもフィード全体の読み込みを止めない)
+            public let aspectRatio: AspectRatio?
         }
     }
 }

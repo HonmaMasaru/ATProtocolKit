@@ -16,6 +16,18 @@ if case .viewRecord(let post) = view.record {
 }
 ```
 
-`Embed`、`Media`、`ViewMedia`、`RecordViewEmbed` を網羅する `switch` には新しいケースの処理を追加してください。
+- `ReplyRef.root` と `ReplyRef.parent` は `ReplyRefPost` になりました。返信先が削除済み (`.notFound`) やブロック (`.blocked`) の場合も読み込めます。投稿だけを扱う場合は `reply.parent.postView` を使ってください。
+- `FeedViewPost.reason` は従来どおりリポストの場合のみ値を返します。固定投稿 (`.pin`) などを含めた理由は `feedReason` で参照してください。
+- `Gallery.Image.aspectRatio` と `Gallery.ViewImage.aspectRatio` は省略可能 (`AspectRatio?`) になりました。
+- 引用先の内容は `Record.ViewRecord.value?.post` (投稿の場合) または `value?.decode(_:)` で読み込めます。
+- 動画など大きなファイルは `com.atproto.repo.uploadBlob.upload(fileURL:mimeType:accessJwt:)` でメモリに読み込まずにアップロードできます。
+
+```swift
+if case .post(let parent) = reply.parent {
+    print(parent.uri)
+}
+```
+
+`Embed`、`Media`、`ViewMedia`、`RecordViewEmbed`、`Reason`、`ReplyRefPost` を網羅する `switch` には新しいケースの処理を追加してください。
 未対応の要素は `.unsupported(let value)` で受け取り、`value.type` で識別できます。
 未対応の要素を再エンコードすると、その要素の未知のフィールドも保存されます。

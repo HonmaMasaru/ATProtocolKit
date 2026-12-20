@@ -65,3 +65,41 @@ public extension com.atproto.repo {
         }
     }
 }
+
+// MARK: -
+
+public extension com.atproto.repo.uploadBlob {
+    /// ファイルを直接ストリーミングしてアップロードする。
+    /// 動画など大きなデータを `Data` としてメモリに読み込まずに送信できる。
+    /// - Parameters:
+    ///   - fileURL: アップロードするローカルファイルの URL
+    ///   - mimeType: MIME type of the file (eg, "video/mp4")
+    static func upload(
+        fileURL: URL,
+        mimeType: String,
+        host: String = "bsky.social",
+        accessJwt: String? = nil,
+        header: [String: String] = [:]
+    ) async throws -> Response {
+        let (api, urlRequest) = try makeFileUploadRequest(
+            fileURL: fileURL, mimeType: mimeType, host: host, accessJwt: accessJwt, header: header
+        )
+        let (data, response) = try await URLSession.shared.upload(for: urlRequest, fromFile: fileURL)
+        return try api.decodeResponse(data: data, response: response)
+    }
+
+    internal static func makeFileUploadRequest(
+        fileURL: URL,
+        mimeType: String,
+        host: String,
+        accessJwt: String?,
+        header: [String: String]
+    ) throws -> (Self, URLRequest) {
+        guard fileURL.isFileURL else { throw URLError(.unsupportedURL) }
+        let api = Self(data: Data(), mimeType: mimeType)
+        var urlRequest = try api.makeURLRequest(host: host, accessJwt: accessJwt, header: header)
+        // 本文は upload(for:fromFile:) がファイルから送信する
+        urlRequest.httpBody = nil
+        return (api, urlRequest)
+    }
+}

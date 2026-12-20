@@ -68,6 +68,23 @@ public extension app.bsky.embed {
             public func encode(to encoder: Encoder) throws {
                 try fields.encode(to: encoder)
             }
+
+            /// レコードの種類 (`$type`。例: "app.bsky.feed.post")
+            public var type: String? {
+                guard case .string(let type) = fields["$type"] else { return nil }
+                return type
+            }
+
+            /// 引用先が投稿 (`app.bsky.feed.post`) の場合はその内容。それ以外や読み込めない場合は nil
+            public var post: app.bsky.feed.Post? {
+                guard type == "app.bsky.feed.post" else { return nil }
+                return try? decode(app.bsky.feed.Post.self)
+            }
+
+            /// 保持している内容を任意の型として読み込む
+            public func decode<T: Decodable>(_ type: T.Type) throws -> T {
+                try JSONDecoder().decode(T.self, from: JSONEncoder().encode(fields))
+            }
         }
     }
 }
